@@ -1,0 +1,177 @@
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/studiochief/morelerekening.git
+git push -u origin main
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Moral Receipt Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+    <div class="input-container">
+        <h1>De Morele Rekening</h1>
+        <p>Wiens muziek is het 't waard? Typ een artiest of album:</p>
+        <input type="text" id="artist-input" placeholder="bv. Kanye West, Michael Jackson...">
+    </div>
+
+    <div class="receipt-wrapper" id="receipt-wrapper">
+        </div>
+
+    <div class="button-container">
+        <button id="generate-button">Genereer Rekening</button>
+        <button id="share-button">Delen</button>
+    </div>
+
+    <script>
+        // DE "DATABASE" VAN CONTROVERSES
+        const artistControversies = {
+            'kanye': {
+                artistName: 'KANYE WEST LLC',
+                costs: [
+                    'VMA Incident (2009)',
+                    '"Slavery was a choice"',
+                    '"White Lives Matter" shirt',
+                    'Antisemitic Remarks',
+                    'Running for President (2020)',
+                    'Public feuds & rants',
+                ]
+            },
+            'michael jackson': {
+                artistName: 'THE KING OF POP',
+                costs: [
+                    'Child abuse allegations',
+                    'Neverland Ranch lifestyle',
+                    'Skin whitening controversy',
+                    'Veiling his children\'s faces',
+                    'Excessive plastic surgery',
+                ]
+            },
+            'r. kelly': {
+                artistName: 'R. KELLY ENTERPRISES',
+                costs: [
+                    'Numerous sexual abuse allegations',
+                    'Racketeering & sex trafficking',
+                    'Marriage to underage Aaliyah',
+                    '"Trapped in the Closet" saga',
+                    'Cult-like accusations',
+                ]
+            },
+            'default': {
+                artistName: 'MODERN MUSIC INC.',
+                costs: [
+                    'Exploitative record deals',
+                    'Underpaid songwriters',
+                    'Massive carbon footprint (touring)',
+                    'Streaming service royalty rates',
+                    'Ignoring artist mental health',
+                    'Lack of transparency',
+                ]
+            }
+        };
+
+        const symbolicPrices = [
+            'A HEAVY SIGH', 'YOUR COMFORT', 'AN AWKWARD SILENCE', 'AN EYE ROLL', 'LOOKING THE OTHER WAY',
+            'A DINNER ARGUMENT', 'SOCIAL CREDIT -10', 'THAT\'S ON YOU', 'A SHRED OF DIGNITY', 'JUSTIFICATION'
+        ];
+
+        // FUNCTIE OM DE HELE BON TE GENEREREN
+        function generateReceipt(albumName, artistData) {
+            const receiptWrapper = document.getElementById('receipt-wrapper');
+            
+            // Kies willekeurige kosten en prijzen
+            const shuffledCosts = artistData.costs.sort(() => 0.5 - Math.random());
+            const numberOfItems = Math.min(artistData.costs.length, Math.floor(Math.random() * 3) + 3);
+            const selectedCosts = shuffledCosts.slice(0, numberOfItems);
+
+            let costHtml = '';
+            selectedCosts.forEach(cost => {
+                const randomPrice = symbolicPrices[Math.floor(Math.random() * symbolicPrices.length)];
+                costHtml += `<div class="item-row moral-item"><span>${cost}</span><span class="price">${randomPrice}</span></div>`;
+            });
+            
+            // Bouw de volledige HTML voor de bon
+            receiptWrapper.innerHTML = `
+                <div class="receipt-container" id="receipt">
+                    <header class="receipt-header">
+                        <h2>${artistData.artistName}</h2>
+                        <p>Date: ${new Date().toLocaleDateString('nl-NL')}</p>
+                        <p>Receipt #: ${Math.floor(100000 + Math.random() * 900000)}</p>
+                    </header>
+                    <div class="separator"></div>
+                    <section class="items-section">
+                        <div class="item-row">
+                            <span>1x ${albumName || 'Album Purchase'}</span>
+                            <span class="price">€0.00</span>
+                        </div>
+                        <div class="moral-costs-header"><p>-- Morele Kosten --</p></div>
+                        <div id="moral-costs-list">${costHtml}</div>
+                    </section>
+                    <div class="separator"></div>
+                    <section class="total-section">
+                        <div class="item-row"><span>Subtotaal</span><span class="price">€0.00</span></div>
+                        <div class="item-row"><span>Moral Tax (VAT)</span><span class="price">PAINFUL</span></div>
+                        <div class="item-row total"><span>TOTAAL TE BETALEN</span><span class="price">YOUR IGNORANCE</span></div>
+                    </section>
+                    <div class="separator"></div>
+                    <footer class="receipt-footer">
+                        <p>Bedankt voor uw medeplichtigheid.</p>
+                        <div class="barcode"></div>
+                    </footer>
+                </div>`;
+        }
+
+        // EVENT LISTENERS
+        const generateButton = document.getElementById('generate-button');
+        generateButton.addEventListener('click', () => {
+            const userInput = document.getElementById('artist-input').value.toLowerCase();
+            let selectedArtistData = artistControversies.default;
+
+            for (const key in artistControversies) {
+                if (userInput.includes(key) && key !== 'default') {
+                    selectedArtistData = artistControversies[key];
+                    break;
+                }
+            }
+            
+            const albumTitle = document.getElementById('artist-input').value || "Jouw Keuze";
+            generateReceipt(albumTitle, selectedArtistData);
+        });
+
+        const shareButton = document.getElementById('share-button');
+        shareButton.addEventListener('click', () => {
+            const receiptElement = document.getElementById('receipt');
+            if (!receiptElement) {
+                alert('Genereer eerst een rekening om te delen!');
+                return;
+            }
+            
+            html2canvas(receiptElement, { backgroundColor: "#e0e0e0", scale: 2 }).then(canvas => {
+                canvas.toBlob(function(blob) {
+                    const file = new File([blob], "moral-receipt.png", { type: "image/png" });
+                    const shareData = { files: [file], title: 'The Moral Receipt', text: 'De morele kosten van mijn muzieksmaak.' };
+
+                    if (navigator.canShare && navigator.canShare(shareData)) {
+                        navigator.share(shareData).catch(error => console.error('Error sharing:', error));
+                    } else {
+                        const link = document.createElement('a');
+                        link.href = URL.createObjectURL(blob);
+                        link.download = 'moral-receipt.png';
+                        link.click();
+                    }
+                }, 'image/png');
+            });
+        });
+
+        // Genereer een standaard bon bij het laden van de pagina
+        generateReceipt("My Beautiful Dark Twisted Fantasy", artistControversies.kanye);
+    </script>
+</body>
+</html>
